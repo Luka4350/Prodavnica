@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prodavnica igračaka</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+            padding-left: 15px;
+        }
+        
+        .login-box {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            width: auto;
+            padding: 6px 15px;
+            margin: 0;
+        }
+        
+        .admin-panel {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f0f0f0;
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .logout-btn {
+            background: #dc3545;
+            width: auto;
+            padding: 8px 20px;
+            margin: 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .error {
+            color: red;
+            margin-top: 10px;
+            text-align: center;
+        }
+        
+        .success {
+            color: green;
+            margin-top: 10px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .demo-users {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+            font-size: 12px;
+            text-align: center;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧸 Prodavnica igračaka</h1>
+            <p>Dobrodošli u našu prodavnicu</p>
+        </div>
+
+        <!-- Login sekcija -->
+        <div id="loginSection" class="card login-box">
+            <h2>🔐 Prijava</h2>
+            <input type="text" id="username" placeholder="Korisničko ime">
+            <input type="password" id="password" placeholder="Lozinka">
+            <button id="loginBtn">Prijavi se</button>
+            <div id="loginError" class="error"></div>
+            <div class="demo-users">
+                📝 Demo: <strong>admin</strong>/admin123 | <strong>user</strong>/user123
+            </div>
+        </div>
+
+        <!-- Glavni sadržaj (sakriven dok se ne prijavite) -->
+        <div id="appContent" class="hidden">
+            <div class="user-info">
+                <span>👋 Dobrodošli, <strong id="userName"></strong> (<span id="userRole"></span>)</span>
+                <button id="logoutBtn" class="logout-btn">Odjavi se</button>
+            </div>
+
+            <div id="adminPanel" class="admin-panel hidden">
+                <strong>👑 ADMIN PANEL</strong> - Imate administratorske privilegije
+            </div>
+
+            <div id="addForm" class="card hidden">
+                <h2>➕ Dodaj novu igračku</h2>
+                <div class="form-group">
+                    <label>Naziv:</label>
+                    <input type="text" id="naziv" placeholder="Naziv igračke">
+                </div>
+                <div class="form-group">
+                    <label>Cena (RSD):</label>
+                    <input type="number" id="cena" placeholder="Cena">
+                </div>
+                <div class="form-group">
+                    <label>Količina na stanju:</label>
+                    <input type="number" id="kolicina" placeholder="Količina" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Opis:</label>
+                    <input type="text" id="opis" placeholder="Opis">
+                </div>
+                <button id="createBtn">✨ Dodaj igračku</button>
+                <div id="addSuccess" class="success"></div>
+                <div id="addError" class="error"></div>
+            </div>
+
+            <div class="card">
+                <h2>📦 Lista igračaka</h2>
+                <div style="overflow-x: auto;">
+                    <table id="igrackeTable">
+                        <thead>
+                            <tr><th>ID</th><th>Naziv</th><th>Cena</th><th>Stanje</th><th>Opis</th><th>Akcije</th></tr>
+                        </thead>
+                        <tbody id="igrackeBody">
+                            <tr><td colspan="6">Učitavanje...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Globalne varijable
+        let token = null;
+        let userRole = null;
+        let username = null;
+
+        // DOM elementi
+        const loginSection = document.getElementById('loginSection');
+        const appContent = document.getElementById('appContent');
+        const adminPanel = document.getElementById('adminPanel');
+        const addForm = document.getElementById('addForm');
+        const userNameSpan = document.getElementById('userName');
+        const userRoleSpan = document.getElementById('userRole');
+        const loginError = document.getElementById('loginError');
+        const addSuccess = document.getElementById('addSuccess');
+        const addError = document.getElementById('addError');
+
+        // Login funkcija
+        async function login() {
+            const usernameVal = document.getElementById('username').value;
+            const passwordVal = document.getElementById('password').value;
+
+            if (!usernameVal || !passwordVal) {
+                loginError.innerText = 'Unesite korisničko ime i lozinku';
+                return;
+            }
+
+            loginError.innerText = 'Prijavljivanje...';
+
+            try {
+                const response = await fetch('http://localhost:8080/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: usernameVal, password: passwordVal })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    token = data.token;
+                    userRole = data.role;
+                    username = data.username;
+
+                    // Sačuvaj token
+                    localStorage.setItem('token', token);
+                    localStorage.setItem('refreshToken', data.refreshToken);
+
+                    // Sakrij login, prikaži sadržaj
+                    loginSection.classList.add('hidden');
+                    appContent.classList.remove('hidden');
+                    
+                    userNameSpan.innerText = username;
+                    userRoleSpan.innerText = userRole;
+
+                    if (userRole === 'ADMIN') {
+                        adminPanel.classList.remove('hidden');
+                        addForm.classList.remove('hidden');
+                    }
+
+                    // Učitaj igračke
+                    loadIgracke();
+                } else {
+                    loginError.innerText = data.message || 'Pogrešno korisničko ime ili lozinka';
+                }
+            } catch (error) {
+                loginError.innerText = 'Greška pri povezivanju sa serverom: ' + error.message;
+                console.error('Login error:', error);
+            }
+        }
+
+        // Učitavanje igračaka
+        async function loadIgracke() {
+            const tbody = document.getElementById('igrackeBody');
+            tbody.innerHTML = '<tr><td colspan="6">Učitavanje...</td></tr>';
+
+            if (!token) {
+                tbody.innerHTML = '<tr><td colspan="6">Niste prijavljeni</td></tr>';
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:8080/api/igracke', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.status === 401) {
+                    logout();
+                    return;
+                }
+
+                if (response.ok) {
+                    const igracke = await response.json();
+                    
+                    if (igracke.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="6">Nema igračaka u bazi</td></tr>';
+                        return;
+                    }
+
+                    tbody.innerHTML = igracke.map(ig => `
+                        <tr>
+                            <td>${ig.id}</td>
+                            <td><strong>${ig.naziv}</strong></td>
+                            <td>${ig.cena} RSD</td>
+                            <td>${ig.kolicinaNaStanju} kom</td>
+                            <td>${ig.opis || '-'}</td>
+                            <td>${userRole === 'ADMIN' ? `<button class="btn-danger" onclick="deleteIgracka(${ig.id})">Obriši</button>` : '-'}</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="6">Greška pri učitavanju</td></tr>';
+                }
+            } catch (error) {
+                tbody.innerHTML = '<tr><td colspan="6">Greška pri povezivanju</td></tr>';
+                console.error('Load error:', error);
+            }
+        }
+
+        // Kreiranje igračke
+        async function createIgracka() {
+            const naziv = document.getElementById('naziv').value;
+            const cena = parseFloat(document.getElementById('cena').value);
+            const kolicinaNaStanju = parseInt(document.getElementById('kolicina').value);
+            const opis = document.getElementById('opis').value;
+
+            if (!naziv || isNaN(cena) || cena <= 0) {
+                addError.innerText = 'Naziv i cena su obavezni';
+                return;
+            }
+
+            addError.innerText = '';
+            addSuccess.innerText = 'Dodavanje...';
+
+            try {
+                const response = await fetch('http://localhost:8080/api/igracke', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ naziv, cena, kolicinaNaStanju, opis, kategorijaId: null })
+                });
+
+                if (response.ok) {
+                    addSuccess.innerText = '✅ Igračka uspešno dodata!';
+                    document.getElementById('naziv').value = '';
+                    document.getElementById('cena').value = '';
+                    document.getElementById('kolicina').value = '0';
+                    document.getElementById('opis').value = '';
+                    loadIgracke();
+                    setTimeout(() => addSuccess.innerText = '', 3000);
+                } else {
+                    const error = await response.text();
+                    addError.innerText = 'Greška: ' + error;
+                }
+            } catch (error) {
+                addError.innerText = 'Greška pri povezivanju';
+            }
+        }
+
+        // Brisanje igračke
+        window.deleteIgracka = async function(id) {
+            if (!confirm('Da li ste sigurni da želite da obrišete ovu igračku?')) return;
+
+            try {
+                const response = await fetch(`http://localhost:8080/api/igracke/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (response.ok) {
+                    loadIgracke();
+                } else {
+                    alert('Greška pri brisanju');
+                }
+            } catch (error) {
+                alert('Greška pri povezivanju');
+            }
+        };
+
+        // Odjava
+        function logout() {
+            token = null;
+            userRole = null;
+            username = null;
+            localStorage.removeItem('token');
+            localStorage.removeItem('refreshToken');
+            
+            loginSection.classList.remove('hidden');
+            appContent.classList.add('hidden');
+            adminPanel.classList.add('hidden');
+            addForm.classList.add('hidden');
+            
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            loginError.innerText = '';
+        }
+
+        // Povezivanje dugmadi
+        document.getElementById('loginBtn').addEventListener('click', login);
+        document.getElementById('logoutBtn').addEventListener('click', logout);
+        document.getElementById('createBtn').addEventListener('click', createIgracka);
+
+        // Proveri da li već postoji token
+        const savedToken = localStorage.getItem('token');
+        if (savedToken) {
+            token = savedToken;
+            // Pokušaj da učitamo igračke
+            fetch('http://localhost:8080/api/igracke', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            }).then(response => {
+                if (response.ok) {
+                    loginSection.classList.add('hidden');
+                    appContent.classList.remove('hidden');
+                    loadIgracke();
+                } else {
+                    logout();
+                }
+            }).catch(() => logout());
+        }
+    </script>
+</body>
+</html>
